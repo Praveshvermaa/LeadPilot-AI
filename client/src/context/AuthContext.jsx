@@ -1,26 +1,19 @@
-
-import {
-    createContext,
-    useContext,
-    useEffect,
-    useState,
-} from "react";
+import { useEffect, useState } from "react";
 
 import api from "../api/axios";
-
-const AuthContext = createContext(null);
+import { AuthContext } from "./useAuth";
 
 export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(true);
 
-    // Checking whether the user is already authenticated
+    // Check whether the user is already authenticated via httpOnly cookie
     useEffect(() => {
         const checkAuth = async () => {
             try {
                 const response = await api.get("/auth/me");
-                setUser(response.data.data.user);
-            } catch (error) {
+                setUser(response.data);
+            } catch {
                 setUser(null);
             } finally {
                 setLoading(false);
@@ -37,21 +30,19 @@ export const AuthProvider = ({ children }) => {
             password,
         });
 
-        setUser(response.data.data.user);
-
+        setUser(response.data);
         return response.data;
     };
 
-    // Signup
+    // Register (Signup)
     const signup = async (name, email, password) => {
-        const response = await api.post("/auth/signup", {
+        const response = await api.post("/auth/register", {
             name,
             email,
             password,
         });
 
-        setUser(response.data.data.user);
-
+        setUser(response.data);
         return response.data;
     };
 
@@ -77,16 +68,4 @@ export const AuthProvider = ({ children }) => {
             {children}
         </AuthContext.Provider>
     );
-};
-
-export const useAuth = () => {
-    const context = useContext(AuthContext);
-
-    if (!context) {
-        throw new Error(
-            "useAuth must be used inside AuthProvider"
-        );
-    }
-
-    return context;
 };

@@ -1,7 +1,8 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { getErrorMessage } from "../api/axios";
+import { useAuth } from "../context/useAuth";
 
 const Login = () => {
     const { login } = useAuth();
@@ -35,10 +36,8 @@ const Login = () => {
             setLoading(true);
             await login(form.email, form.password);
             navigate("/", { replace: true });
-        } catch (error) {
-            setError(
-                error.response?.data?.message || "Login failed"
-            );
+        } catch (err) {
+            setError(getErrorMessage(err, "Login failed"));
         } finally {
             setLoading(false);
         }

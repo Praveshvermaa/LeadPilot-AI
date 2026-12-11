@@ -3,8 +3,9 @@ import { Navigate, Route, Routes } from "react-router-dom";
 
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
+import GmailCallback from "./pages/GmailCallback";
 import ProtectedRoute from "./components/ProtectedRoute";
-import { useAuth } from "./context/AuthContext";
+import { useAuth } from "./context/useAuth";
 import Dashboard from "./pages/Dashboard";
 
 const App = () => {
@@ -36,6 +37,10 @@ const App = () => {
           element={
             <Dashboard />
           }
+        />
+        <Route
+          path="/integrations/gmail/callback"
+          element={<GmailCallback />}
         />
       </Route>
 
