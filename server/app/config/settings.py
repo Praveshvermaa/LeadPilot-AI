@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
 
+    CLINET_URL: str
+
     POLLINATIONS_API_KEY: str
     LLM_BASE_URL: str = "https://gen.pollinations.ai/v1"
     LLM_MODEL: str = "openai/gpt-5.4-nano"

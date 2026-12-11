@@ -53,6 +53,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
+        settings.CLINET_URL,
         "http://localhost:5173",
     ],
     allow_credentials=True,
@@ -79,9 +80,11 @@ async def health_check():
             "database": "connected",
         }
 
-    except Exception as e:
-        return {
-            "status": "unhealthy",
-            "error": str(e),
-            "database": "disconnected",
-        }
+    except Exception:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "status": "unhealthy",
+                "database": "disconnected",
+            },
+        )

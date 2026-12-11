@@ -68,7 +68,7 @@ async def register_user(
         value=access_token,
         httponly=True,
         secure=False,
-        samesite="lax",
+        samesite="none",
         max_age=30 * 60,
         path="/",
     )
@@ -106,7 +106,7 @@ async def login_user(
         value=access_token,
         httponly=True,
         secure=False,
-        samesite="lax",
+        samesite="none",
         max_age=30 * 60,
         path="/",
     )
