@@ -1,78 +1,40 @@
 
 import asyncio
-import selectors
 
-from app.tools.lead_tools import (
-    search_leads,
-    get_lead_details,
-    get_lead_activities,
-    search_followups,
-)
-
-
-CONFIG = {
-    "configurable": {
-        "user_id": 1,
-    }
-}
+from app.database import AsyncSessionLocal
+from app.services.google_tokens import get_google_access_token
+from app.services.gmail_mcp import gmail_mcp_tools
 
 
 async def main():
+    # Use your existing authenticated user's ID.
+    user_id = 2
 
-    print("\n========== 1. SEARCH LEADS ==========")
+    async with AsyncSessionLocal() as db:
+        access_token = await get_google_access_token(db, user_id)
 
-    leads = await search_leads.ainvoke(
-        {
-            "search": None,
-            "status": None,
-            "created_within_days": None,
-        },
-        config=CONFIG,
-    )
+    async with gmail_mcp_tools(access_token) as gmail_tools:
 
-    print(leads)
+        for name in ["get_thread", "get_message"]:
+            gmail_tool = next(
+                (t for t in gmail_tools if t.name == name),
+                None,
+            )
 
-    print("\n========== 2. GET LEAD DETAILS ==========")
+            if gmail_tool is None:
+                print(f"{name} not found")
+                continue
 
-    # Use an actual lead ID returned by search_leads.
-    if leads:
-        lead_id = leads[0]["id"]
+            print(f"\nTool: {gmail_tool.name}")
+            print("Description:", gmail_tool.description)
+            print("Arguments:", gmail_tool.args)
 
-        details = await get_lead_details.ainvoke(
-            {"lead_id": lead_id},
-            config=CONFIG,
-        )
-        print(details)
-
-        print("\n========== 3. GET LEAD ACTIVITIES ==========")
-
-        activities = await get_lead_activities.ainvoke(
-            {"lead_id": lead_id},
-            config=CONFIG,
-        )
-        print(activities)
-
-    else:
-        print("No leads found. Skipping details and activities tests.")
-
-    print("\n========== 4. SEARCH FOLLOWUPS ==========")
-
-    followups = await search_followups.ainvoke(
-        {
-            "status": None,
-            "due_within_days": None,
-            "overdue_only": False,
-        },
-        config=CONFIG,
-    )
-
-    print(followups)
+            if gmail_tool.args_schema:
+                print(
+                    "Schema:",
+                    gmail_tool.args_schema.model_json_schema(),
+                )
 
 
 if __name__ == "__main__":
-    asyncio.run(
-        main(),
-        loop_factory=lambda: asyncio.SelectorEventLoop(
-            selectors.SelectSelector()
-        ),
-    )
+    asyncio.run(main())

@@ -12,7 +12,13 @@ from app.tools.lead_tools import (
     create_followups,
     update_followups,
 )
-from app.tools.gmail_tools import search_gmail_threads
+from app.tools.gmail_tools import (
+    search_gmail_threads,
+    get_gmail_thread,
+    create_gmail_draft,
+    send_gmail_message,
+
+    )
 
 
 llm = ChatOpenAI(
@@ -32,6 +38,9 @@ tools = [
     create_followups,
     update_followups,
     search_gmail_threads,
+    get_gmail_thread,
+    create_gmail_draft,
+    send_gmail_message
 ]
 
 llm_with_tools = llm.bind_tools(tools)
