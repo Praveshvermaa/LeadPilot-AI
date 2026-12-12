@@ -10,6 +10,10 @@ from app.core.security import hash_password, verify_password
 from app.core.jwt import create_access_token
 from app.api.dependencies import get_current_user
 
+import os
+
+is_production = os.getenv("ENV") == "production"
+
 
 auth_router = APIRouter(
     prefix="/auth",
@@ -64,14 +68,14 @@ async def register_user(
     access_token = create_access_token(new_user.id)
 
     response.set_cookie(
-        key="access_token",
-        value=access_token,
-        httponly=True,
-        secure=False,
-        samesite="None",
-        max_age=30 * 60,
-        path="/",
-    )
+      key="access_token",
+      value=access_token,
+      httponly=True,
+      secure=is_production,
+      samesite="none" if is_production else "lax",
+      max_age=30 * 60,
+      path="/",
+)
     return new_user
 
 
@@ -102,14 +106,14 @@ async def login_user(
     access_token = create_access_token(user.id)
 
     response.set_cookie(
-        key="access_token",
-        value=access_token,
-        httponly=True,
-        secure=False,
-        samesite="None",
-        max_age=30 * 60,
-        path="/",
-    )
+       key="access_token",
+       value=access_token,
+       httponly=True,
+       secure=is_production,
+       samesite="none" if is_production else "lax",
+       max_age=30 * 60,
+       path="/",
+)
 
     return user
 
